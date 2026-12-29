@@ -3,7 +3,7 @@
 ;; Format gate: formats every .rkt file with `raco fmt` and fails if any file
 ;; changes. Run from the repository root.
 
-(require racket/system racket/file)
+(require racket/system racket/file racket/string)
 
 (define files
   (for/list ([f (in-directory ".")]
