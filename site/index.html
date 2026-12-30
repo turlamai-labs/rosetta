@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-kit-id="rosetta">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rosetta — 用 Racket 写的 C 与 Scheme</title>
+    <meta name="description" content="Rosetta 用 Racket 实现 C 和 Scheme：一个 C 子集的参考词法与语法分析器、类型检查器和代码生成器，以及一个 Scheme 参考解释器。每个阶段都是纯函数，不生成任何代码，为阅读而写。">
+    <link rel="canonical" href="https://rosetta.jrtx.site/">
+    <meta name="theme-color" content="#D97757">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Rosetta">
+    <meta property="og:title" content="Rosetta — 用 Racket 写的 C 与 Scheme">
+    <meta property="og:description" content="Rosetta 用 Racket 实现 C 和 Scheme：一个 C 子集的参考词法与语法分析器、类型检查器和代码生成器，以及一个 Scheme 参考解释器。每个阶段都是纯函数，不生成任何代码，为阅读而写。">
+    <meta property="og:url" content="https://rosetta.jrtx.site/">
+    <meta name="twitter:card" content="summary">
+
+    <!-- Theme pre-paint: apply before the stylesheet paints, no flash. -->
+    <script>
+        (function () {
+            var t;
+            try { t = localStorage.getItem('rosetta-theme'); } catch (e) { }
+            if (t !== 'dark' && t !== 'light') {
+                t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.theme = t;
+        })();
+    </script>
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="family.css">
+    <link rel="stylesheet" href="site.css">
+    <link rel="preload" href="fonts/newsreader-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="family.js" defer></script>
+</head>
+
+<body>
+    <header class="kit-nav">
+        <div class="kit-container kit-nav-inner">
+            <a class="kit-brand" href="/">
+                <svg class="kit-brand-mark" viewBox="0 0 24 24" fill="var(--kit-accent)"><rect width="24" height="24" rx="6" /></svg>
+                <span data-i18n="nav.brand">Rosetta</span>
+            </a>
+            <nav class="kit-nav-links">
+                <a href="#why" data-i18n="nav.why">为什么</a>
+                <a href="#how" data-i18n="nav.how">运行</a>
+                <a href="#status" data-i18n="nav.status">现状</a>
+                <a href="#start" data-i18n="nav.start">开始</a>
+                <a href="https://github.com/turlamai-labs/rosetta" data-i18n="nav.github">GitHub</a>
+            </nav>
+            <div class="kit-nav-actions">
+                <div class="kit-lang">
+                    <button class="kit-lang-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.2" /><path d="M1.8 8h12.4M8 1.8c-4.6 4-4.6 8.4 0 12.4 4.6-4 4.6-8.4 0-12.4z" /></svg>
+                        <span class="kit-lang-current">简体中文</span>
+                    </button>
+                    <ul class="kit-lang-menu">
+                        <li><button type="button" data-kit-lang="zh">简体中文</button></li>
+                        <li><button type="button" data-kit-lang="en">English</button></li>
+                    </ul>
+                </div>
+                <button class="kit-icon-btn kit-theme-toggle" type="button" aria-pressed="false" aria-label="Theme">
+                    <svg class="kit-icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="4" /><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16" /></svg>
+                    <svg class="kit-icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z" /></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <style>
+        html[data-theme="light"] .kit-icon-moon { display: none; }
+        html[data-theme="dark"] .kit-icon-sun { display: none; }
+    </style>
+
+    <main>
+        <section class="kit-hero">
+            <div class="kit-container">
+                <span class="kit-eyebrow" data-i18n="hero.eyebrow">为阅读而写 · 每个阶段都是一个普通函数，没有任何代码生成</span>
+                <h1><span data-i18n="hero.h1">两种语言，同一套写法：读得懂的实现。</span></h1>
+                <p class="kit-lead" data-i18n="hero.lead">Rosetta 用 Racket 实现 C 和 Scheme：一个 C 子集的参考词法与语法分析器、类型检查器和代码生成器，以及一个 Scheme 参考解释器。每个阶段都是纯函数，不生成任何代码，为阅读而写。</p>
+                <div class="kit-btn-row">
+                    <a class="kit-btn kit-btn--primary" href="https://github.com/turlamai-labs/rosetta"><span data-i18n="hero.cta">查看 GitHub</span></a>
+                    <a class="kit-btn kit-btn--secondary" href="#start" data-i18n="hero.cta2">如何开始</a>
+                </div>
+                <p class="kit-hero-meta"><span class="kit-badge" data-i18n="hero.badge">骨架阶段 · Scheme 解释器可运行，C 已有词法分析</span></p>
+            </div>
+        </section>
+
+        <section class="kit-section" id="why">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="why.kicker">为什么</span>
+                <h2 class="kit-h2" data-i18n="why.title">写给读者的语言实现。</h2>
+                <p class="kit-lead" data-i18n="why.lead">决定是否尝试之前，需要知道的几件事。</p>
+                <div class="kit-grid kit-grid--2" style="margin-top: 44px;">
+            <div class="kit-card">
+                <h3 data-i18n="why.c1.title">不可变数据，一阶一函数</h3>
+                <p data-i18n="why.c1.body">每个阶段是作用在不可变数据上的普通函数，公开入口带契约，每个阶段按自己的不变量测试。</p>
+            </div>
+            <div class="kit-card">
+                <h3 data-i18n="why.c2.title">Scheme：读入，求值</h3>
+                <p data-i18n="why.c2.body">解释器在不可变环境上运行闭包、命名 let、常量栈的尾调用和算术。</p>
+            </div>
+            <div class="kit-card">
+                <h3 data-i18n="why.c3.title">C：词法、语法、类型、生成</h3>
+                <p data-i18n="why.c3.body">处理的 C 子集是预处理之后编译器看到的样子，所以没有预处理器要绕开；token 带位置和注释。</p>
+            </div>
+            <div class="kit-card">
+                <h3 data-i18n="why.c4.title">与 Anvil 互补</h3>
+                <p data-i18n="why.c4.body">Rosetta 解释的语言，正是 Anvil 的两个内核所用的语言；两者按同一套文档与代码标准维护。</p>
+            </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--alt" id="how">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="how.kicker">运行</span>
+                <h2 class="kit-h2" data-i18n="how.title">在 REPL 里跑一个阶段。</h2>
+                <p class="kit-lead" data-i18n="how.lead">下面是仓库里现在就能运行的表达式。</p>
+        <div class="terminal">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>sh</span></div>
+<pre><code><span class="prompt">$ </span>racket -i -e &#39;(require rosetta/main)&#39;
+&gt; (scheme-run &quot;(let loop ((i 0) (acc 0))
+                (if (= i 10) acc (loop (+ i 1) (+ acc i))))&quot;)
+&#39;(45)
+&gt; (map token-text (tokenize &quot;int main(void) { return 0; }&quot;))
+&#39;(&quot;int&quot; &quot;main&quot; &quot;(&quot; &quot;void&quot; &quot;)&quot; &quot;{&quot; &quot;return&quot; &quot;0&quot; &quot;;&quot; &quot;}&quot; &quot;&quot;)</code></pre>
+        </div>
+            </div>
+        </section>
+
+        <section class="kit-section" id="status">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="status.kicker">现状</span>
+                <h2 class="kit-h2" data-i18n="status.title">现在有什么，边界在哪</h2>
+                <div class="kit-grid kit-grid--2" style="margin-top: 44px;">
+                    <div class="kit-card">
+                        <h3 data-i18n="status.done.title">已完成</h3>
+                        <p data-i18n="status.done.body">Scheme 解释器：闭包、命名 let、常量栈的尾调用、算术。C 词法分析：带位置和注释的 token。rosetta-test 里每个阶段一组 rackunit 测试，raco test -p rosetta 在 Linux 与 Windows 的 CI 上运行。</p>
+                    </div>
+                    <div class="kit-card">
+                        <h3 data-i18n="status.next.title">边界</h3>
+                        <p data-i18n="status.next.body">Scheme 还没有 define、letrec*、字符串、向量和续延。C 还没有语法分析、类型检查和代码生成。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="kit-section kit-section--alt" id="start">
+            <div class="kit-container">
+                <span class="kit-kicker" data-i18n="start.kicker">开始</span>
+                <h2 class="kit-h2" data-i18n="start.title">三步上手。</h2>
+                <p class="kit-lead" data-i18n="start.note">骨架阶段，从源码安装；尚未发布到包目录。</p>
+                <div class="kit-steps" style="margin-top: 44px;">
+                <div class="kit-step">
+                    <h3 data-i18n="start.s1.title">安装</h3>
+                    <p data-i18n="start.s1.body">克隆仓库后 raco pkg install --auto --link。</p>
+                </div>
+                <div class="kit-step">
+                    <h3 data-i18n="start.s2.title">运行</h3>
+                    <p data-i18n="start.s2.body">racket -i -e '(require rosetta/main)' 进入 REPL，用 scheme-run 跑一个 Scheme 程序，用 tokenize 看 C 源码的 token。</p>
+                </div>
+                <div class="kit-step">
+                    <h3 data-i18n="start.s3.title">读下去</h3>
+                    <p data-i18n="start.s3.body">docs/ROADMAP.md 列出下一个里程碑，docs/HISTORY.md 说明有意不做的事；手册在 rosetta/scribblings。</p>
+                </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="kit-footer">
+        <div class="kit-container">
+            <div class="kit-footer-grid">
+                <div>
+                    <a class="kit-brand" href="/">
+                        <svg class="kit-brand-mark" viewBox="0 0 24 24" fill="var(--kit-accent)"><rect width="24" height="24" rx="6" /></svg>
+                        <span data-i18n="nav.brand">Rosetta</span>
+                    </a>
+                    <p class="kit-footer-tagline" data-i18n="footer.tagline">用 Racket 写的、读得懂的 C 与 Scheme。</p>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.product">产品</h4>
+                    <ul>
+                        <li><a href="#why" data-i18n="nav.why">为什么</a></li>
+                        <li><a href="#how" data-i18n="nav.how">运行</a></li>
+                        <li><a href="https://github.com/turlamai-labs/rosetta/releases" data-i18n="footer.releases">版本发布</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.family">家族</h4>
+                    <ul>
+                        <li><a href="https://jrtx.site/" data-i18n="footer.portal">全部产品</a></li>
+                        <li><a href="https://anvil.jrtx.site/">Anvil</a></li>
+                        <li><a href="https://ledger.jrtx.site/">Ledger</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 data-i18n="footer.legal">条款</h4>
+                    <ul>
+                        <li><a href="https://github.com/turlamai-labs/rosetta/blob/main/LICENSE" data-i18n="footer.license">许可协议</a></li>
+                        <li><a href="https://github.com/turlamai-labs/rosetta" data-i18n="nav.github">GitHub</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="kit-footer-bottom">
+                <span data-i18n="footer.copyright">© 2026 turlamai · 本地优先，隐私默认。</span>
+                <span class="kit-mono">site-kit v1.3.4</span>
+            </div>
+        </div>
+    </footer>
+
+    <script type="application/json" id="kit-i18n">{
+  "zh": {
+    "nav.brand": "Rosetta",
+    "nav.why": "为什么",
+    "nav.how": "运行",
+    "nav.status": "现状",
+    "nav.start": "开始",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "为阅读而写 · 每个阶段都是一个普通函数，没有任何代码生成",
+    "hero.h1": "两种语言，同一套写法：读得懂的实现。",
+    "hero.lead": "Rosetta 用 Racket 实现 C 和 Scheme：一个 C 子集的参考词法与语法分析器、类型检查器和代码生成器，以及一个 Scheme 参考解释器。每个阶段都是纯函数，不生成任何代码，为阅读而写。",
+    "hero.cta": "查看 GitHub",
+    "hero.cta2": "如何开始",
+    "hero.badge": "骨架阶段 · Scheme 解释器可运行，C 已有词法分析",
+    "why.kicker": "为什么",
+    "why.title": "写给读者的语言实现。",
+    "why.lead": "决定是否尝试之前，需要知道的几件事。",
+    "why.c1.title": "不可变数据，一阶一函数",
+    "why.c1.body": "每个阶段是作用在不可变数据上的普通函数，公开入口带契约，每个阶段按自己的不变量测试。",
+    "why.c2.title": "Scheme：读入，求值",
+    "why.c2.body": "解释器在不可变环境上运行闭包、命名 let、常量栈的尾调用和算术。",
+    "why.c3.title": "C：词法、语法、类型、生成",
+    "why.c3.body": "处理的 C 子集是预处理之后编译器看到的样子，所以没有预处理器要绕开；token 带位置和注释。",
+    "why.c4.title": "与 Anvil 互补",
+    "why.c4.body": "Rosetta 解释的语言，正是 Anvil 的两个内核所用的语言；两者按同一套文档与代码标准维护。",
+    "how.kicker": "运行",
+    "how.title": "在 REPL 里跑一个阶段。",
+    "how.lead": "下面是仓库里现在就能运行的表达式。",
+    "status.kicker": "现状",
+    "status.title": "现在有什么，边界在哪",
+    "status.done.title": "已完成",
+    "status.done.body": "Scheme 解释器：闭包、命名 let、常量栈的尾调用、算术。C 词法分析：带位置和注释的 token。rosetta-test 里每个阶段一组 rackunit 测试，raco test -p rosetta 在 Linux 与 Windows 的 CI 上运行。",
+    "status.next.title": "边界",
+    "status.next.body": "Scheme 还没有 define、letrec*、字符串、向量和续延。C 还没有语法分析、类型检查和代码生成。",
+    "start.kicker": "开始",
+    "start.title": "三步上手。",
+    "start.note": "骨架阶段，从源码安装；尚未发布到包目录。",
+    "start.s1.title": "安装",
+    "start.s1.body": "克隆仓库后 raco pkg install --auto --link。",
+    "start.s2.title": "运行",
+    "start.s2.body": "racket -i -e '(require rosetta/main)' 进入 REPL，用 scheme-run 跑一个 Scheme 程序，用 tokenize 看 C 源码的 token。",
+    "start.s3.title": "读下去",
+    "start.s3.body": "docs/ROADMAP.md 列出下一个里程碑，docs/HISTORY.md 说明有意不做的事；手册在 rosetta/scribblings。",
+    "footer.tagline": "用 Racket 写的、读得懂的 C 与 Scheme。",
+    "footer.product": "产品",
+    "footer.family": "家族",
+    "footer.legal": "条款",
+    "footer.releases": "版本发布",
+    "footer.portal": "全部产品",
+    "footer.license": "许可协议",
+    "footer.copyright": "© 2026 turlamai · 本地优先，隐私默认。"
+  },
+  "en": {
+    "nav.brand": "Rosetta",
+    "nav.why": "Why",
+    "nav.how": "Run it",
+    "nav.status": "Status",
+    "nav.start": "Get started",
+    "nav.github": "GitHub",
+    "hero.eyebrow": "Written to be read · every pass is a plain function, nothing is generated",
+    "hero.h1": "Two languages, one discipline: implementations you can read.",
+    "hero.lead": "Rosetta implements C and Scheme in Racket: a reference lexer, parser, type checker and code generator for a C subset, and a reference interpreter for Scheme. Every pass is a plain function, nothing is generated, and all of it is written to be read.",
+    "hero.cta": "View on GitHub",
+    "hero.cta2": "How to start",
+    "hero.badge": "Skeleton · the Scheme interpreter runs; the C front end tokenizes",
+    "why.kicker": "Why",
+    "why.title": "Language implementations written for the reader.",
+    "why.lead": "What you need to know before deciding to try it.",
+    "why.c1.title": "Immutable data, one function per pass",
+    "why.c1.body": "Each pass is a plain function over immutable data, public entry points carry contracts, and every pass is tested against its own invariant.",
+    "why.c2.title": "Scheme: read, then evaluate",
+    "why.c2.body": "The interpreter runs closures, named let, tail calls in constant stack and arithmetic over immutable environments.",
+    "why.c3.title": "C: lex, parse, type, emit",
+    "why.c3.body": "The C subset is what a compiler sees after preprocessing, so there is no preprocessor to learn around; tokens carry positions and comments.",
+    "why.c4.title": "A companion to Anvil",
+    "why.c4.body": "The languages Rosetta explains are the ones Anvil's two kernels are written in, and the two repositories follow the same documentation and code standards.",
+    "how.kicker": "Run it",
+    "how.title": "Run one pass from the REPL.",
+    "how.lead": "These expressions run from the repository today.",
+    "status.kicker": "Status",
+    "status.title": "What is there, and the limits",
+    "status.done.title": "Done",
+    "status.done.body": "Scheme interpreter: closures, named let, tail calls in constant stack, arithmetic. C lexer: tokens with positions and comments. rosetta-test holds rackunit tests for every pass; raco test -p rosetta runs on the Linux and Windows CI.",
+    "status.next.title": "Limits",
+    "status.next.body": "Scheme has no define, letrec*, strings, vectors or continuations. C has no parser, type checker or code generator yet.",
+    "start.kicker": "Get started",
+    "start.title": "Up and running in three steps.",
+    "start.note": "Skeleton stage; install from source. Not yet published to the package catalog.",
+    "start.s1.title": "Install",
+    "start.s1.body": "Clone the repository, then raco pkg install --auto --link.",
+    "start.s2.title": "Run it",
+    "start.s2.body": "racket -i -e '(require rosetta/main)' opens a REPL; scheme-run runs a Scheme program, tokenize shows the tokens of C source.",
+    "start.s3.title": "Read on",
+    "start.s3.body": "docs/ROADMAP.md lists the next milestone and docs/HISTORY.md what was deliberately left out; the manual lives in rosetta/scribblings.",
+    "footer.tagline": "C and Scheme in Racket, written to be read.",
+    "footer.product": "Product",
+    "footer.family": "Family",
+    "footer.legal": "Legal",
+    "footer.releases": "Releases",
+    "footer.portal": "All products",
+    "footer.license": "License",
+    "footer.copyright": "© 2026 turlamai · Local-first, private by default."
+  }
+}</script>
+</body>
+
+</html>
