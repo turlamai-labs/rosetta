@@ -15,7 +15,7 @@ not a dependency of it.
 
 - `rosetta/scheme/interp.rkt`: direct interpreter, immutable environments, named let, constant-stack tail calls
 - `rosetta/c/lexer.rkt`: C23-subset lexer with positions and errors
-- `rosetta/scribblings/rosetta.scrbl`: the manual; every public function has rationale, invariant and an executed example
+- `rosetta-doc/scribblings/rosetta.scrbl`: the manual; every public function has rationale, invariant and an executed example
 - `rosetta-test/`: rackunit tests; one file per pass
 - `scripts/fmt-check.rkt`: formatting gate used by CI
 - `docs/`: roadmap, ADRs, HISTORY (what was left out and why)

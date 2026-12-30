@@ -36,7 +36,7 @@ racket -i -e '(require rosetta/main)'
 rosetta/scheme/   interpreter over immutable environments
 rosetta/c/        lexer (done), parser, types, code generation
 rosetta-test/     rackunit tests for every pass
-rosetta/scribblings  the manual (Scribble)
+rosetta-doc/scribblings  the manual (Scribble)
 docs/             roadmap, ADRs, HISTORY
 ```
 

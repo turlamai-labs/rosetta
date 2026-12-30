@@ -35,7 +35,7 @@ racket -i -e '(require rosetta/main)'
 rosetta/scheme/   基于不可变环境的解释器
 rosetta/c/        词法（已完成）、语法、类型、代码生成
 rosetta-test/     每个阶段的 rackunit 测试
-rosetta/scribblings  Scribble 手册
+rosetta-doc/scribblings  Scribble 手册
 docs/             路线图、ADR、HISTORY
 ```
 
